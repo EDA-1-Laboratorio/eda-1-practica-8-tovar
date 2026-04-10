@@ -282,6 +282,5 @@ imprimir_lista_reversa(vibora);
 
 liberar_lista(vibora);
 return 0;
-```
 
 }
