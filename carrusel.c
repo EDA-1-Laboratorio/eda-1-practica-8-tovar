@@ -23,12 +23,10 @@
  *
  * ==========================================================================
  */
-
 #include "listadl.h"
 #include <string.h>
 
 /* ---------- Herramientas del inventario ---------- */
-/* Cada herramienta se identifica con un entero (DATO) */
 #define ESPADA      0
 #define ARCO        1
 #define ESCUDO      2
@@ -37,7 +35,6 @@
 #define ANTORCHA    5
 #define GANCHO      6
 #define LLAVE       7
-
 #define NUM_HERRAMIENTAS 8
 
 const char *nombre_herramienta(DATO id) {
@@ -54,19 +51,12 @@ const char *nombre_herramienta(DATO id) {
  *  Funciones proporcionadas (no modificar)
  * ================================================================ */
 
-/*
- * Muestra el carrusel centrado en la selección actual.
- * Muestra 2 herramientas a cada lado de la seleccionada.
- */
 void mostrar_carrusel(dllista *seleccion) {
     if (seleccion == NULL) {
         printf("  [ Inventario vacío ]\n");
         return;
     }
-
-    /* Retroceder 2 posiciones para mostrar contexto */
     dllista *inicio = seleccion->previo->previo;
-
     printf("  ");
     dllista *actual = inicio;
     for (int i = 0; i < 5; i++) {
@@ -74,7 +64,6 @@ void mostrar_carrusel(dllista *seleccion) {
             printf(" [> %s <] ", nombre_herramienta(actual->dato));
         else
             printf("   %s   ", nombre_herramienta(actual->dato));
-
         if (i < 4)
             printf("-");
         actual = actual->siguiente;
@@ -82,9 +71,6 @@ void mostrar_carrusel(dllista *seleccion) {
     printf("\n");
 }
 
-/*
- * Cuenta los elementos del carrusel circular.
- */
 int contar_carrusel(dllista *cualquiera) {
     if (cualquiera == NULL)
         return 0;
@@ -97,9 +83,6 @@ int contar_carrusel(dllista *cualquiera) {
     return cuenta;
 }
 
-/*
- * Imprime todo el inventario en orden desde un nodo dado.
- */
 void imprimir_inventario(dllista *desde) {
     if (desde == NULL) {
         printf("  (vacío)\n");
@@ -117,120 +100,49 @@ void imprimir_inventario(dllista *desde) {
 }
 
 /* ================================================================
- *  Funciones por completar
+ *  Funciones completadas
  * ================================================================ */
 
-/*
- *  TODO 1: insertar_en_carrusel
- *
- *  Inserta un nuevo elemento en el carrusel circular DESPUÉS del
- *  nodo "despues_de".
- *
- *  Si el carrusel está vacío (despues_de == NULL), crea un nodo
- *  que apunte a sí mismo en ambos sentidos (previo y siguiente).
- *
- *  Si no está vacío, inserta el nuevo nodo entre "despues_de" y
- *  "despues_de->siguiente", actualizando los 4 punteros necesarios.
- *
- *  Retorna: un puntero al nuevo nodo insertado.
- *
- *  Pista: usa crear_elemento() para crear el nodo.
- */
 dllista *insertar_en_carrusel(dllista *despues_de, DATO dato) {
     dllista *nuevo = crear_elemento(dato);
     if (nuevo == NULL)
         return despues_de;
-
     if (despues_de == NULL) {
-        /* -------- COMPLETAR --------
-         * El carrusel está vacío.
-         * El nuevo nodo debe apuntar a sí mismo en ambos sentidos:
-         *   nuevo->siguiente = ???
-         *   nuevo->previo    = ???
-         * --------------------------- */
-
-
+        nuevo->siguiente = nuevo;
+        nuevo->previo    = nuevo;
         return nuevo;
     }
-
-    /* -------- COMPLETAR --------
-     * Insertar "nuevo" entre "despues_de" y "despues_de->siguiente".
-     * Hay que actualizar 4 punteros:
-     *   nuevo->siguiente      = ???
-     *   nuevo->previo         = ???
-     *   despues_de->siguiente->previo = ???
-     *   despues_de->siguiente = ???
-     * Cuidado con el orden de las asignaciones.
-     * --------------------------- */
-
-
+    nuevo->siguiente              = despues_de->siguiente;
+    nuevo->previo                 = despues_de;
+    despues_de->siguiente->previo = nuevo;
+    despues_de->siguiente         = nuevo;
     return nuevo;
 }
 
-/*
- *  TODO 2: eliminar_del_carrusel
- *
- *  Elimina el nodo "objetivo" del carrusel circular y libera su memoria.
- *
- *  Si el carrusel solo tiene un elemento (objetivo->siguiente == objetivo),
- *  libera el nodo y retorna NULL.
- *
- *  Si tiene más elementos, conecta el nodo previo con el siguiente,
- *  libera el nodo eliminado, y retorna el nodo siguiente (la nueva
- *  selección).
- *
- *  Retorna: puntero al nodo siguiente, o NULL si el carrusel queda vacío.
- */
 dllista *eliminar_del_carrusel(dllista *objetivo) {
     if (objetivo == NULL)
         return NULL;
-
-    /* -------- COMPLETAR --------
-     * Caso 1: solo hay un elemento (objetivo->siguiente == objetivo).
-     *   Libera el nodo y retorna NULL.
-     *
-     * Caso 2: hay más elementos.
-     *   - Guarda un puntero al nodo siguiente (será el retorno).
-     *   - Conecta objetivo->previo->siguiente con objetivo->siguiente.
-     *   - Conecta objetivo->siguiente->previo con objetivo->previo.
-     *   - Libera objetivo.
-     *   - Retorna el nodo siguiente.
-     * --------------------------- */
-
-
-    return NULL; /* Sustituir */
+    if (objetivo->siguiente == objetivo) {
+        free(objetivo);
+        return NULL;
+    }
+    dllista *siguiente          = objetivo->siguiente;
+    objetivo->previo->siguiente = objetivo->siguiente;
+    objetivo->siguiente->previo = objetivo->previo;
+    free(objetivo);
+    return siguiente;
 }
 
-/*
- *  TODO 3: avanzar
- *
- *  Avanza la selección "n" posiciones hacia adelante (siguiente).
- *
- *  Retorna: el nodo en la nueva posición.
- */
 dllista *avanzar(dllista *seleccion, int n) {
-    /* -------- COMPLETAR --------
-     * Recorre "n" veces usando seleccion->siguiente.
-     * --------------------------- */
-
-
-    return seleccion; /* Sustituir si es necesario */
+    for (int i = 0; i < n; i++)
+        seleccion = seleccion->siguiente;
+    return seleccion;
 }
 
-/*
- *  TODO 4: retroceder
- *
- *  Retrocede la selección "n" posiciones hacia atrás (previo).
- *
- *  Retorna: el nodo en la nueva posición.
- */
 dllista *retroceder(dllista *seleccion, int n) {
-    /* -------- COMPLETAR --------
-     * Recorre "n" veces usando seleccion->previo.
-     * --------------------------- */
-
-
-    return seleccion; /* Sustituir si es necesario */
+    for (int i = 0; i < n; i++)
+        seleccion = seleccion->previo;
+    return seleccion;
 }
 
 /* ================================================================
@@ -242,24 +154,18 @@ int main(void) {
     printf("║     CARRUSEL DE INVENTARIO           ║\n");
     printf("╚══════════════════════════════════════╝\n\n");
 
-    /* --- Construir el inventario inicial --- */
     printf(">> Construyendo inventario inicial...\n\n");
-
     dllista *seleccion = NULL;
     seleccion = insertar_en_carrusel(seleccion, ESPADA);
     seleccion = insertar_en_carrusel(seleccion, ARCO);
     seleccion = insertar_en_carrusel(seleccion, ESCUDO);
     seleccion = insertar_en_carrusel(seleccion, POCION);
     seleccion = insertar_en_carrusel(seleccion, BOMBA);
-
-    /* Volver a la Espada como selección inicial */
     seleccion = avanzar(seleccion, 1);
-
     printf("  Inventario inicial (%d objetos):\n", contar_carrusel(seleccion));
     imprimir_inventario(seleccion);
     printf("\n");
 
-    /* --- Navegar hacia adelante --- */
     printf(">> Avanzar 1 posición (siguiente):\n");
     seleccion = avanzar(seleccion, 1);
     mostrar_carrusel(seleccion);
@@ -270,7 +176,6 @@ int main(void) {
     mostrar_carrusel(seleccion);
     printf("  Equipado: %s\n\n", nombre_herramienta(seleccion->dato));
 
-    /* --- Navegar hacia atrás --- */
     printf(">> Retroceder 1 posición (anterior):\n");
     seleccion = retroceder(seleccion, 1);
     mostrar_carrusel(seleccion);
@@ -281,7 +186,6 @@ int main(void) {
     mostrar_carrusel(seleccion);
     printf("  Equipado: %s\n\n", nombre_herramienta(seleccion->dato));
 
-    /* --- Agregar herramienta --- */
     printf(">> Recoger Antorcha (se agrega después de la selección actual):\n");
     insertar_en_carrusel(seleccion, ANTORCHA);
     printf("  Inventario (%d objetos):\n", contar_carrusel(seleccion));
@@ -289,9 +193,7 @@ int main(void) {
     mostrar_carrusel(seleccion);
     printf("\n");
 
-    /* --- Eliminar herramienta --- */
     printf(">> Usar Bomba (se elimina del inventario):\n");
-    /* Navegar hasta la bomba */
     while (seleccion->dato != BOMBA)
         seleccion = avanzar(seleccion, 1);
     printf("  Eliminando: %s\n", nombre_herramienta(seleccion->dato));
@@ -302,7 +204,6 @@ int main(void) {
     mostrar_carrusel(seleccion);
     printf("\n");
 
-    /* --- Dar una vuelta completa --- */
     printf(">> Vuelta completa al carrusel:\n");
     int total = contar_carrusel(seleccion);
     dllista *recorrido = seleccion;
@@ -324,7 +225,6 @@ int main(void) {
     }
     printf(" -> (vuelta)\n\n");
 
-    /* --- Liberar memoria --- */
     printf(">> Vaciando inventario...\n");
     while (seleccion != NULL)
         seleccion = eliminar_del_carrusel(seleccion);
